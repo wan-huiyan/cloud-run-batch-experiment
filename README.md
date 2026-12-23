@@ -1,3 +1,13 @@
+> **This skill has moved into [causal-impact-campaign](https://github.com/wan-huiyan/causal-impact-campaign).**
+> See its [Cloud Run reference](https://github.com/wan-huiyan/causal-impact-campaign/blob/main/plugins/causal-impact-campaign/references/cloud_run.md),
+> which also submits only the runs that are missing. No further changes are planned here. For the basics of
+> Cloud Run Jobs, Google's [cloud-run-basics](https://github.com/google/skills/tree/main/skills/cloud/cloud-run-basics) skill is enough.
+>
+> ```bash
+> /plugin marketplace add wan-huiyan/causal-impact-campaign
+> /plugin install causal-impact-campaign@wan-huiyan-causal-impact-campaign
+> ```
+
 # cloud-run-batch-experiment
 [![GitHub release](https://img.shields.io/github/v/release/wan-huiyan/cloud-run-batch-experiment)](https://github.com/wan-huiyan/cloud-run-batch-experiment/releases) [![Claude Code](https://img.shields.io/badge/Claude_Code-skill-orange)](https://claude.com/claude-code) [![license](https://img.shields.io/github/license/wan-huiyan/cloud-run-batch-experiment)](LICENSE) [![last commit](https://img.shields.io/github/last-commit/wan-huiyan/cloud-run-batch-experiment)](https://github.com/wan-huiyan/cloud-run-batch-experiment/commits)
 
@@ -38,8 +48,7 @@ Claude: I'll set up a Cloud Run Job for your permutation tests.
 4. Executing with --tasks 50...
 5. Collecting results from GCS...
 
-All 50 tasks completed. 3/50 permutations produced effects >= observed
-(permutation p = 0.06). Results at gs://my-bucket/permutations/run-001/
+All 50 tasks completed. Results at gs://my-bucket/permutations/run-001/
 ```
 
 ## Installation
@@ -53,7 +62,8 @@ claude plugin install cloud-run-batch-experiment@wan-huiyan-cloud-run-batch-expe
 
 **Claude Code (git clone):**
 ```bash
-git clone https://github.com/wan-huiyan/cloud-run-batch-experiment.git ~/.claude/skills/cloud-run-batch-experiment
+git clone --depth 1 https://github.com/wan-huiyan/cloud-run-batch-experiment.git /tmp/cloud-run-batch-experiment
+mkdir -p ~/.claude/skills && cp -R /tmp/cloud-run-batch-experiment/plugins/cloud-run-batch-experiment ~/.claude/skills/cloud-run-batch-experiment
 ```
 
 **Cursor** (2.4+):
@@ -70,17 +80,20 @@ npx skills add wan-huiyan/cloud-run-batch-experiment --global
 
 | Workload | Config | Per-task time | N tasks | Total cost |
 |---|---|---|---|---|
-| BSTS permutation | 2 vCPU, 4GB | ~2 min | 50 | ~$0.35 |
-| CausalPy MCMC | 2 vCPU, 4GB | ~5 min | 50 | ~$0.87 |
-| Parameter sweep | 1 vCPU, 2GB | ~30 sec | 100 | ~$0.09 |
-| Full exploration | 2 vCPU, 4GB | ~3 min | 200 | ~$2.10 |
+| BSTS permutation | 2 vCPU, 4GB | ~2 min | 50 | ~$0.32 |
+| CausalPy MCMC | 2 vCPU, 4GB | ~5 min | 50 | ~$0.79 |
+| Parameter sweep | 1 vCPU, 2GB | ~30 sec (billed as 60) | 100 | ~$0.16 |
+| Full exploration | 2 vCPU, 4GB | ~3 min | 200 | ~$1.90 |
+
+Sums from the list prices for Cloud Run jobs in `europe-west2` ($0.0000216 per vCPU-second,
+$0.0000024 per GiB-second, at least 1 minute per task), read 23 December 2026. Not billed amounts.
 
 ## Requirements
 
 - Claude Code v1.0+
 - GCP project with Cloud Run Jobs API enabled
 - gcloud CLI authenticated
-- Docker installed locally
+- No local Docker needed: Cloud Build builds the image
 
 ## Limitations
 
@@ -93,12 +106,12 @@ npx skills add wan-huiyan/cloud-run-batch-experiment --global
 ## Related skills
 
 - [causal-impact-campaign](https://github.com/wan-huiyan/causal-impact-campaign) -- Measure causal impact of marketing campaigns using Bayesian structural time series. Pairs with this skill for running multi-spec analysis at scale.
-- [permutation-validation](https://github.com/wan-huiyan/permutation-validation) -- Validate causal inference results with empirical permutation tests. Pairs with this skill for parallel permutation execution on Cloud Run.
 
 ## Version History
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 1.1.1 | 2026-12 | Fix the `jobs execute` flag and the cost table; fix the manual install path; moved into causal-impact-campaign |
 | 1.0.0 | 2026-03 | Initial release |
 
 ## License

@@ -1,6 +1,6 @@
 ---
 name: cloud-run-batch-experiment
-version: "1.0.0"
+version: "1.1.1"
 description: |
   Deploy and run batch Python experiments on GCP Cloud Run Jobs with parallel execution and
   result collection via GCS. Use this skill whenever the user wants to run experiments on Cloud
@@ -205,7 +205,7 @@ gcloud run jobs update EXPERIMENT_JOB \
 gcloud run jobs execute EXPERIMENT_JOB \
   --region europe-west2 \
   --tasks 50 \
-  --set-env-vars "SPEC_ID=A2.4,GCS_PREFIX=experiments/run-001"
+  --update-env-vars "SPEC_ID=A2.4,GCS_PREFIX=experiments/run-001"
 
 # Monitor execution
 gcloud run jobs executions list --job EXPERIMENT_JOB --region europe-west2
@@ -223,7 +223,7 @@ for spec_id in A0 A1 A2 A2.4 A3; do
   gcloud run jobs execute EXPERIMENT_JOB \
     --region europe-west2 \
     --tasks 1 \
-    --set-env-vars "EXPERIMENT_ID=${spec_id},GCS_PREFIX=experiments/phase-a/${spec_id}" \
+    --update-env-vars "EXPERIMENT_ID=${spec_id},GCS_PREFIX=experiments/phase-a/${spec_id}" \
     --async
 done
 ```
@@ -262,18 +262,26 @@ gsutil cat gs://my-bucket/experiments/run-001/task_000_config_a.json
 
 ## Cost Estimation
 
-Cloud Run Jobs pricing (europe-west2):
-- vCPU: ~$0.000024/vCPU-second
-- Memory: ~$0.0000025/GiB-second
-- No charge when idle (only pay for actual execution time)
+List prices for Cloud Run **jobs** in `europe-west2`, read 23 December 2026 from
+<https://cloud.google.com/run/pricing> (choose the region on the page):
 
-**Example costs:**
+- vCPU: $0.0000216 per vCPU-second
+- Memory: $0.0000024 per GiB-second
+- Each task is billed for at least 1 minute
+
+```
+cost = tasks x max(seconds, 60) x (vCPU x 0.0000216 + GiB x 0.0000024)
+50 x 120 x (2 x 0.0000216 + 4 x 0.0000024) = $0.32
+```
+
+**Example costs** (sums from list prices, not billed amounts; free tier not deducted):
+
 | Workload | Config | Per-task time | N tasks | Total cost |
 |---|---|---|---|---|
-| BSTS permutation | 2 vCPU, 4GB | ~2 min | 50 | ~$7.50 |
-| CausalPy MCMC | 2 vCPU, 4GB | ~5 min | 50 | ~$18 |
-| Parameter sweep | 1 vCPU, 2GB | ~30 sec | 100 | ~$2 |
-| Full exploration | 2 vCPU, 4GB | ~3 min | 200 | ~$36 |
+| BSTS permutation | 2 vCPU, 4GB | ~2 min | 50 | ~$0.32 |
+| CausalPy MCMC | 2 vCPU, 4GB | ~5 min | 50 | ~$0.79 |
+| Parameter sweep | 1 vCPU, 2GB | ~30 sec (billed as 60) | 100 | ~$0.16 |
+| Full exploration | 2 vCPU, 4GB | ~3 min | 200 | ~$1.90 |
 
 ## Timeout Guidance
 
@@ -305,5 +313,5 @@ and handle indices 0-49. Always guard against index-out-of-bounds.
 ## Composability
 
 - Pairs with `causal-impact-campaign` for running multi-spec analysis at scale
-- Pairs with `permutation-validation` for parallel permutation tests
+- Permutation tests: now part of `causal-impact-campaign`
 - Use `gcp-pipeline-cost-analysis` to estimate costs before large runs
