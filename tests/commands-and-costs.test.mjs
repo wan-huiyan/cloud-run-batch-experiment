@@ -14,7 +14,7 @@ const GIB = 0.0000024;
 describe("commands", () => {
   it("`gcloud run jobs execute` uses --update-env-vars, not --set-env-vars", () => {
     const text = readFileSync(resolve(ROOT, FILES[0]), "utf-8");
-    const commands = text.match(/gcloud run jobs execute[^\n]*(?:\\\n[^\n]*)*/g);
+    const commands = text.match(/gcloud run jobs execute(?:[^\n]*\\\n)*[^\n]*/g);
     assert.ok(commands?.length);
     for (const command of commands) assert.doesNotMatch(command, /--set-env-vars/);
   });
